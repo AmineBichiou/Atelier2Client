@@ -1,10 +1,13 @@
 import { Alert, Card, Col, Button } from "react-bootstrap";
 import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { deleteEvent } from "../service/api";
 
 
-const Event = ({ event }) => {
+const Event = ({ event, onDelete }) => {
 
 
+    const navigate = useNavigate();
     const [like, setLike] = useState(event.like);
     const [showAlert, setShowAlert] = useState(false);
     const [nbTickets, setNbTickets] = useState(event.nbTickets);
@@ -29,6 +32,14 @@ const Event = ({ event }) => {
             setShowAlert(true);
             setNbTickets(nbTickets - 1);
             setNbParticipants(nbParticipants + 1);
+        }
+    }
+
+    const handleDelete = () => {
+        if (window.confirm(`Delete "${event.name}"?`)) {
+            deleteEvent(event.id)
+                .then(() => onDelete && onDelete(event.id))
+                .catch((err) => alert("Delete failed: " + err.message));
         }
     }
 
@@ -66,7 +77,7 @@ const Event = ({ event }) => {
                             nbParticipants: {nbParticipants}
                         </Card.Text>
 
-                        <div className="d-flex gap-2">
+                        <div className="d-flex flex-wrap gap-2">
                             <Button
                                 variant={like ? "danger" : "primary"}
                                 onClick={handleLike}
@@ -80,6 +91,27 @@ const Event = ({ event }) => {
                                 disabled={nbTickets === 0}
                             >
                                 {nbTickets === 0 ? "Sold Out" : "Book an event"}
+                            </Button>
+
+                            <Link
+                                to={`/events/${event.id}`}
+                                className="btn btn-outline-secondary"
+                            >
+                                Details
+                            </Link>
+
+                            <Button
+                                variant="warning"
+                                onClick={() => navigate(`/update-event/${event.id}`)}
+                            >
+                                Update Event
+                            </Button>
+
+                            <Button
+                                variant="danger"
+                                onClick={handleDelete}
+                            >
+                                Delete Event
                             </Button>
                         </div>
                     </Card.Body>
